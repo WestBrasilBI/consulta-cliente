@@ -1,0 +1,15 @@
+{
+  "name": "Consulta de Cliente - West Brasil",
+  "short_name": "Consulta Cliente",
+  "description": "Consulta de informações do cliente para vendedores West Brasil",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0c4976",
+  "theme_color": "#0c4976",
+  "orientation": "portrait-primary",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
