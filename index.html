@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="theme-color" content="#0c4976">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Consulta de Cliente</title>
+<link rel="manifest" href="manifest.json">
+<style>
+  :root {
+    --blue: #0c4976;
+    --blue-light: #1a6aa8;
+    --red: #e02e39;
+    --white: #ffffff;
+    --gray-bg: #f4f6f9;
+    --gray-border: #dde3ea;
+    --gray-text: #6b7a8d;
+    --green: #1d8a4e;
+    --text: #1a2533;
+    --card-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--gray-bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding-bottom: 40px;
+  }
+
+  /* HEADER */
+  header {
+    background: var(--blue);
+    color: var(--white);
+    padding: 12px 16px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+  }
+  .header-row { display: flex; align-items: center; gap: 10px; }
+  .logo-text { font-weight: 800; font-size: 18px; color: white; letter-spacing: -0.5px; }
+  .subtitle { font-size: 11px; opacity: 0.75; flex: 1; margin-left: 10px; }
+  .btn-reset {
+    margin-left: auto; background: rgba(255,255,255,0.15); border: none; color: white;
+    padding: 6px 12px; border-radius: 6px; font-size: 12px; cursor: pointer; font-weight: 600;
+  }
+
+  .wrap { padding: 16px; max-width: 640px; margin: 0 auto; }
+
+  /* CARDS */
+  .card { background: var(--white); border-radius: 14px; padding: 18px; box-shadow: var(--card-shadow); margin-bottom: 12px; }
+  .card-title { font-size: 13px; font-weight: 700; color: var(--blue); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 12px; }
+
+  label { display: block; font-size: 12px; font-weight: 600; color: var(--gray-text); margin-bottom: 5px; }
+  input[type=text] {
+    width: 100%; border: 1.5px solid var(--gray-border); border-radius: 8px;
+    padding: 12px; font-size: 16px; color: var(--text); background: var(--white);
+    outline: none; transition: border-color 0.2s; -webkit-appearance: none;
+  }
+  input:focus { border-color: var(--blue); }
+
+  /* AUTOCOMPLETE */
+  .search-wrap { position: relative; }
+  .autocomplete-list {
+    position: absolute; top: 100%; left: 0; right: 0; background: white;
+    border: 1.5px solid var(--blue); border-top: none; border-radius: 0 0 10px 10px;
+    max-height: 260px; overflow-y: auto; z-index: 50; box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+  }
+  .autocomplete-item { padding: 11px 14px; cursor: pointer; border-bottom: 1px solid var(--gray-border); font-size: 13px; }
+  .autocomplete-item:last-child { border-bottom: none; }
+  .autocomplete-item:hover, .autocomplete-item:active { background: var(--gray-bg); }
+  .autocomplete-item strong { display: block; color: var(--blue); font-weight: 700; }
+
+  /* CLIENT INFO BANNER */
+  .client-info {
+    background: linear-gradient(135deg, var(--blue) 0%, var(--blue-light) 100%);
+    color: white; border-radius: 14px; padding: 16px 18px; margin-bottom: 14px;
+  }
+  .client-info .cod { font-size: 12px; opacity: 0.7; font-weight: 600; }
+  .client-info h3 { font-size: 17px; font-weight: 700; margin: 2px 0 8px; line-height: 1.25; }
+  .client-badges { display: flex; gap: 8px; flex-wrap: wrap; }
+  .client-badge { background: rgba(255,255,255,0.16); border-radius: 6px; padding: 4px 9px; font-size: 11px; font-weight: 600; }
+  .client-badge.status-on { background: rgba(46,204,113,0.28); }
+  .client-badge.status-off { background: rgba(224,46,57,0.35); }
+
+  /* INFO GRID */
+  .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--gray-border); border-radius: 10px; overflow: hidden; }
+  .info-cell { background: var(--white); padding: 9px 12px; }
+  .info-label { font-size: 10px; font-weight: 600; color: var(--gray-text); text-transform: uppercase; letter-spacing: 0.3px; }
+  .info-value { font-size: 14px; font-weight: 600; color: var(--text); margin-top: 1px; word-break: break-word; }
+  .info-value.zero { color: var(--gray-text); font-weight: 500; opacity: 0.55; }
+  .info-cell.full { grid-column: 1 / -1; }
+
+  .toolbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .toggle { font-size: 12px; color: var(--blue); font-weight: 600; cursor: pointer; user-select: none; display: flex; align-items: center; gap: 6px; }
+  .toggle input { width: auto; }
+
+  /* SORTIMENTO LIST */
+  .sort-item { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-bottom: 1px solid var(--gray-border); }
+  .sort-item:last-child { border-bottom: none; }
+  .sort-cod { font-size: 12px; font-weight: 700; color: var(--blue); background: #eef4fb; border-radius: 6px; padding: 3px 8px; flex-shrink: 0; min-width: 62px; text-align: center; }
+  .sort-nome { font-size: 13px; color: var(--text); }
+  .sort-count { font-size: 12px; color: var(--gray-text); font-weight: 600; }
+
+  .empty { text-align: center; color: var(--gray-text); font-size: 13px; padding: 18px; }
+  .alert-error { background: #fdecea; border: 1px solid var(--red); border-radius: 8px; padding: 11px 14px; font-size: 13px; color: #9b1a20; margin-top: 10px; }
+  .version-tag { text-align: center; font-size: 11px; color: var(--gray-text); padding: 14px; }
+  .hint { text-align: center; color: var(--gray-text); font-size: 13px; padding: 30px 10px; }
+  .hint-icon { font-size: 34px; display: block; margin-bottom: 8px; opacity: 0.5; }
+
+  .btn-share { width: 100%; background: var(--blue); color: white; border: none; border-radius: 10px; padding: 13px; font-size: 15px; font-weight: 700; cursor: pointer; margin-top: 4px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+
+  /* UPDATE TOAST */
+  #updateToast { display: none; position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+    background: var(--blue); color: white; border-radius: 24px; padding: 12px 22px; font-size: 14px; font-weight: 600;
+    align-items: center; gap: 10px; z-index: 999; box-shadow: 0 4px 16px rgba(0,0,0,0.25); white-space: nowrap; }
+  .toast-spinner { width: 16px; height: 16px; border: 2px solid rgba(255,255,255,0.4); border-top-color: white; border-radius: 50%; animation: spin 0.7s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-row">
+    <span class="logo-text">West Brasil</span>
+    <div class="subtitle">Consulta de Cliente</div>
+    <button class="btn-reset" onclick="resetAll()">↺ Novo</button>
+  </div>
+</header>
+
+<div class="wrap">
+  <!-- BUSCA -->
+  <div class="card">
+    <div class="card-title">Pesquisa de Cliente</div>
+    <div class="search-wrap">
+      <label for="inputCliente">Código ou nome do cliente</label>
+      <input type="text" id="inputCliente" placeholder="Ex: 197 ou São José Lubrificantes..."
+             autocomplete="off" inputmode="text"
+             oninput="buscaCliente(this.value)" onkeydown="onKey(event)">
+      <div class="autocomplete-list" id="autoList" style="display:none"></div>
+    </div>
+    <div id="clienteErro" class="alert-error" style="display:none;">
+      Cliente não encontrado. Verifique o código ou nome.
+    </div>
+  </div>
+
+  <!-- RESULTADO -->
+  <div id="resultado"></div>
+
+  <div class="hint" id="hint">
+    <span class="hint-icon">🔎</span>
+    Digite o código do cliente para ver todas as informações.
+  </div>
+
+  <div class="version-tag" id="versionTag">Carregando dados...</div>
+</div>
+
+<div id="updateToast"><div class="toast-spinner"></div> Atualizando app...</div>
+
+<script src="data/data.js"></script>
+<script>
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => {
+    reg.update();
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') reg.update();
+    });
+  }).catch(() => {});
+  let refreshing = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!refreshing) {
+      refreshing = true;
+      const t = document.getElementById('updateToast');
+      if (t) t.style.display = 'flex';
+      setTimeout(() => window.location.reload(), 1500);
+    }
+  });
+}
+</script>
+<script>
+// ─── ESTADO ────────────────────────────────────────────────────────────
+let clienteAtual = null;
+let mostrarZeros = false;
+
+window.addEventListener('load', () => {
+  const tag = document.getElementById('versionTag');
+  try {
+    tag.textContent = (typeof DATA_VERSION !== 'undefined')
+      ? 'Base atualizada em: ' + DATA_VERSION + '  ·  ' + Object.keys(CLIENTES).length + ' clientes'
+      : 'Dados carregados';
+  } catch (e) { tag.textContent = 'Erro ao carregar dados'; }
+});
+
+// ─── BUSCA ─────────────────────────────────────────────────────────────
+let searchTimer = null;
+function buscaCliente(val) {
+  clearTimeout(searchTimer);
+  document.getElementById('clienteErro').style.display = 'none';
+  const v = val.trim();
+  if (!v) { fecharLista(); return; }
+  const soDigitos = /^\d+$/.test(v);
+  const minLen = soDigitos ? 1 : 2;
+  searchTimer = setTimeout(() => {
+    if (v.length < minLen) { fecharLista(); return; }
+    const vLow = v.toLowerCase();
+    const matches = [];
+    // se código exato existe, coloca em primeiro
+    if (soDigitos && CLIENTES[v]) matches.push([v, CLIENTES[v].nome]);
+    for (const [cod, nome] of INDICE) {
+      if (cod === v) continue; // já incluído acima
+      if (cod.startsWith(v) || nome.toLowerCase().includes(vLow)) {
+        matches.push([cod, nome]);
+        if (matches.length >= 25) break;
+      }
+    }
+    renderAutocomplete(matches);
+  }, 200);
+}
+
+function renderAutocomplete(matches) {
+  const list = document.getElementById('autoList');
+  if (!matches.length) { fecharLista(); return; }
+  list.innerHTML = matches.map(([cod, nome]) =>
+    `<div class="autocomplete-item" onclick="selecionar('${cod}')">
+       <strong>${cod} — ${esc(nome)}</strong>
+     </div>`
+  ).join('');
+  list.style.display = 'block';
+}
+
+function onKey(e) {
+  if (e.key === 'Enter') {
+    const v = e.target.value.trim();
+    const cod = /^\d+$/.test(v) ? v : (v.split('—')[0].trim());
+    if (CLIENTES[cod]) selecionar(cod);
+    else { document.getElementById('clienteErro').style.display = 'block'; document.getElementById('resultado').innerHTML=''; }
+  } else if (e.key === 'Escape') fecharLista();
+}
+function fecharLista() { document.getElementById('autoList').style.display = 'none'; }
+document.addEventListener('click', e => { if (!e.target.closest('.search-wrap')) fecharLista(); });
+
+// ─── SELEÇÃO / RENDER ──────────────────────────────────────────────────
+function selecionar(cod) {
+  const c = CLIENTES[cod];
+  if (!c) return;
+  clienteAtual = { cod, ...c };
+  document.getElementById('inputCliente').value = cod + ' — ' + c.nome;
+  fecharLista();
+  document.getElementById('clienteErro').style.display = 'none';
+  document.getElementById('hint').style.display = 'none';
+  render();
+}
+
+function idxLabel(list, name) { return LABELS[list].indexOf(name); }
+
+function render() {
+  const c = clienteAtual;
+  const g = c.g, gl = LABELS.g;
+  const val = (list, arr, name) => { const i = LABELS[list].indexOf(name); return i >= 0 ? arr[i] : ''; };
+  const segmento = val('g', g, 'SEGMENTO');
+  const cidade   = val('g', g, 'CIDADE');
+  const status   = val('g', g, 'STATUS');
+  const parceria = val('g', g, 'PARCERIA');
+  const statusCls = /ativo/i.test(status) && !/inativ/i.test(status) ? 'status-on'
+                    : (/inativ/i.test(status) ? 'status-off' : '');
+
+  const badges = [
+    segmento ? `<span class="client-badge">${esc(segmento)}</span>` : '',
+    cidade   ? `<span class="client-badge">📍 ${esc(cidade)}</span>` : '',
+    parceria ? `<span class="client-badge">${esc(parceria)}</span>` : '',
+    status   ? `<span class="client-badge ${statusCls}">${esc(status)}</span>` : '',
+  ].join('');
+
+  const sorts = (typeof SORTIMENTOS !== 'undefined' && SORTIMENTOS[c.cod]) ? SORTIMENTOS[c.cod] : [];
+
+  document.getElementById('resultado').innerHTML = `
+    <div class="client-info">
+      <div class="cod">Cliente ${c.cod}</div>
+      <h3>${esc(c.nome)}</h3>
+      <div class="client-badges">${badges}</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Informações Gerais</div>
+      ${gridSection('g', c.g, false)}
+    </div>
+
+    <div class="card">
+      <div class="toolbar">
+        <div class="card-title" style="margin-bottom:0">Maior Compra Lubrificantes</div>
+        <label class="toggle"><input type="checkbox" onchange="toggleZeros(this.checked)" ${mostrarZeros?'checked':''}> mostrar zerados</label>
+      </div>
+      ${gridSection('l', c.l, true)}
+    </div>
+
+    <div class="card">
+      <div class="card-title">Maior Compra Especialidades</div>
+      ${gridSection('e', c.e, true)}
+    </div>
+
+    <div class="card">
+      <div class="card-title">Sortimentos Comprados ${sorts.length ? `<span class="sort-count">(${sorts.length})</span>` : ''}</div>
+      ${sorts.length
+        ? sorts.map(([cp, nm]) => `<div class="sort-item"><span class="sort-cod">${esc(cp)}</span><span class="sort-nome">${esc(nm)}</span></div>`).join('')
+        : '<div class="empty">Nenhum sortimento registrado para este cliente.</div>'}
+    </div>
+
+    <button class="btn-share" onclick="compartilhar()">↗ Compartilhar / Imprimir</button>
+  `;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// grid genérico; hideZeros=true oculta valores 0/vazios quando mostrarZeros=false
+function gridSection(list, arr, hideZeros) {
+  const labels = LABELS[list];
+  let cells = '';
+  for (let i = 0; i < labels.length; i++) {
+    const v = arr[i] == null ? '' : String(arr[i]);
+    const isZero = v === '' || v === '0';
+    if (hideZeros && isZero && !mostrarZeros) continue;
+    cells += `<div class="info-cell">
+      <div class="info-label">${esc(labels[i])}</div>
+      <div class="info-value ${isZero ? 'zero' : ''}">${v === '' ? '—' : esc(v)}</div>
+    </div>`;
+  }
+  if (!cells) cells = '<div class="info-cell full"><div class="empty">Sem compras registradas.</div></div>';
+  return `<div class="info-grid">${cells}</div>`;
+}
+
+function toggleZeros(v) { mostrarZeros = v; render(); }
+
+function resetAll() {
+  clienteAtual = null;
+  document.getElementById('inputCliente').value = '';
+  document.getElementById('resultado').innerHTML = '';
+  document.getElementById('clienteErro').style.display = 'none';
+  document.getElementById('hint').style.display = 'block';
+  fecharLista();
+  document.getElementById('inputCliente').focus();
+}
+
+function esc(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+// ─── COMPARTILHAR ──────────────────────────────────────────────────────
+function compartilhar() {
+  if (!clienteAtual) return;
+  const c = clienteAtual;
+  let txt = `CLIENTE ${c.cod} — ${c.nome}\n`;
+  txt += '\n— INFORMAÇÕES GERAIS —\n';
+  LABELS.g.forEach((lab, i) => { if (c.g[i] !== '' && c.g[i] != null) txt += `${lab}: ${c.g[i]}\n`; });
+  txt += '\n— MAIOR COMPRA LUBRIFICANTES —\n';
+  LABELS.l.forEach((lab, i) => { if (c.l[i] && c.l[i] !== '0') txt += `${lab}: ${c.l[i]}\n`; });
+  txt += '\n— MAIOR COMPRA ESPECIALIDADES —\n';
+  LABELS.e.forEach((lab, i) => { if (c.e[i] && c.e[i] !== '0') txt += `${lab}: ${c.e[i]}\n`; });
+  const sorts = (typeof SORTIMENTOS !== 'undefined' && SORTIMENTOS[c.cod]) ? SORTIMENTOS[c.cod] : [];
+  if (sorts.length) {
+    txt += `\n— SORTIMENTOS COMPRADOS (${sorts.length}) —\n`;
+    sorts.forEach(([cp, nm]) => { txt += `${cp} - ${nm}\n`; });
+  }
+  txt += '\nWest Brasil Lubrificantes • Consulta de Cliente';
+
+  if (navigator.share) {
+    navigator.share({ title: 'Consulta ' + c.cod, text: txt }).catch(() => {});
+  } else {
+    navigator.clipboard?.writeText(txt).then(
+      () => alert('Consulta copiada! Cole no WhatsApp ou onde precisar.'),
+      () => window.print()
+    );
+  }
+}
+</script>
+</body>
+</html>
