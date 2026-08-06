@@ -1,4 +1,4 @@
-const CACHE = 'consulta-cliente-v1';
+const CACHE = 'consulta-cliente-v2';
 const ASSETS = ['./', './index.html', './data/data.js'];
 
 self.addEventListener('install', e => {
@@ -15,12 +15,13 @@ self.addEventListener('activate', e => {
 
 self.addEventListener('fetch', e => {
   e.respondWith(
-    fetch(e.request)
+    // no-store: ignora o cache HTTP do navegador e sempre busca do servidor quando online
+    fetch(e.request, { cache: 'no-store' })
       .then(res => {
         const clone = res.clone();
         caches.open(CACHE).then(c => c.put(e.request, clone));
         return res;
       })
-      .catch(() => caches.match(e.request))
+      .catch(() => caches.match(e.request))  // offline: usa a última versão salva
   );
 });
